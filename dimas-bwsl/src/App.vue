@@ -8,7 +8,7 @@ const router = useRouter()
 const session = ref(null)
 
 useIdleLogout(supabase, {
-  timeoutMs: 15 * 10 * 1000, // 15 menit (ubah ke 10 * 1000 saat uji coba)
+  timeoutMs: 2 * 10 * 1000, // 15 menit (ubah ke 10 * 1000 saat uji coba)
   loginRoute: '/login'
 })
 
