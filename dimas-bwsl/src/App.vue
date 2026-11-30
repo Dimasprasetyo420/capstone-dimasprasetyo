@@ -29,7 +29,7 @@ async function handleLogout() {
       <div class="nav-container">
         <div class="brand">
           <strong>SIPANDA</strong>
-          <span>Sistem Informasi Pemantauan Data Pemilih</span>
+          <span>Sistem Informasi Pengawasan Data Pemilih</span>
         </div>
 
         <nav class="nav-links">
