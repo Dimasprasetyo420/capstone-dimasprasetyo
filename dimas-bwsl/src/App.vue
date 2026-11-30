@@ -2,9 +2,15 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { supabase } from './supabase'
+import { useIdleLogout } from './lib/useIdleLogout'
 
 const router = useRouter()
 const session = ref(null)
+
+useIdleLogout(supabase, {
+  timeoutMs: 15 * 10 * 1000, // 15 menit (ubah ke 10 * 1000 saat uji coba)
+  loginRoute: '/login'
+})
 
 onMounted(async () => {
   const { data } = await supabase.auth.getSession()
@@ -17,6 +23,7 @@ onMounted(async () => {
 })
 
 async function handleLogout() {
+  localStorage.removeItem('sipanda_last_activity')
   await supabase.auth.signOut()
   router.push('/login')
 }
@@ -52,11 +59,6 @@ async function handleLogout() {
 itu kode app vue saya nav bar
 
 <style>
-
-.brand-text {
-  display: flex !important;
-  flex-direction: column !important;
-}
 body {
   margin: 0;
   background-color: #f4f7f6;
