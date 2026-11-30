@@ -28,11 +28,8 @@ async function handleLogout() {
     <header v-if="session" class="navbar">
       <div class="nav-container">
         <div class="brand">
-          <img src="/favicon.png" alt="Logo SIPANDA" class="brand-logo" />
-          <div class="brand-text">
-            <strong>SIPANDA</strong>
-            <span>Sistem Informasi Pengawasan Data Pemilih</span>
-          </div>
+          <strong>SIPANDA</strong>
+          <span>Sistem Informasi Pengawasan Data Pemilih</span>
         </div>
 
         <nav class="nav-links">
@@ -52,23 +49,9 @@ async function handleLogout() {
     </main>
   </div>
 </template>
+itu kode app vue saya nav bar
 
 <style>
-.brand {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-}
-
-.brand-logo {
-  width: 38px !important;
-  height: 38px !important;
-  max-width: 38px !important;
-  max-height: 38px !important;
-  object-fit: contain !important;
-  flex-shrink: 0 !important;
-  border-radius: 6px;
-}
 
 .brand-text {
   display: flex !important;
