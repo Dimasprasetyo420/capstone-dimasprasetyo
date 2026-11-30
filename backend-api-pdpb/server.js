@@ -74,7 +74,7 @@ app.get('/api/validasi', apiLimiter, verifikasiPetugas, async (req, res) => {
   let query = supabaseAdmin
     .from('users')
     .select('No, Nama, Jenis_Kelamin, Dusun, Rt, Rw, Desa, Kecamatan, Keterangan')
-    .ilike('Nama', `%${kataKunci}%`)
+    .ilike('Nama', `${kataKunci}%`)
 
   if (kecamatan) query = query.ilike('Kecamatan', kecamatan.trim())
   if (desa) query = query.ilike('Desa', desa.trim())
