@@ -28,8 +28,11 @@ async function handleLogout() {
     <header v-if="session" class="navbar">
       <div class="nav-container">
         <div class="brand">
-          <strong>SIPANDA</strong>
-          <span>Sistem Informasi Pengawasan Data Pemilih</span>
+          <img src="/favicon.png" alt="Logo SIPANDA" class="brand-logo" />
+          <div class="brand-text">
+            <strong>SIPANDA</strong>
+            <span>Sistem Informasi Pengawasan Data Pemilih</span>
+          </div>
         </div>
 
         <nav class="nav-links">
