@@ -54,6 +54,26 @@ async function handleLogout() {
 </template>
 
 <style>
+.brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.brand-logo {
+  width: 38px !important;
+  height: 38px !important;
+  max-width: 38px !important;
+  max-height: 38px !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+  border-radius: 6px;
+}
+
+.brand-text {
+  display: flex !important;
+  flex-direction: column !important;
+}
 body {
   margin: 0;
   background-color: #f4f7f6;
