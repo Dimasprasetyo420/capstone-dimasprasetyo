@@ -8,7 +8,7 @@ const router = useRouter()
 const session = ref(null)
 
 useIdleLogout(supabase, {
-  timeoutMs: 2 * 10 * 1000, // 15 menit (ubah ke 10 * 1000 saat uji coba)
+  timeoutMs: 2 * 60 * 60 * 1000,
   loginRoute: '/login'
 })
 
@@ -56,7 +56,6 @@ async function handleLogout() {
     </main>
   </div>
 </template>
-itu kode app vue saya nav bar
 
 <style>
 body {

@@ -6,6 +6,7 @@ import {
   tambahPemilihBaru,
   ubahDataPemilih
 } from '../lib/api'
+import { formatDatabaseError } from '../lib/formatError'
 
 const wilayahList = ref([])
 const filterKecamatan = ref('')
@@ -14,6 +15,7 @@ const kataKunciNama = ref('')
 
 const hasilData = ref([])
 const loading = ref(false)
+const sudahCari = ref(false)
 const errorMsg = ref('')
 const suksesMsg = ref('')
 
@@ -76,7 +78,7 @@ onMounted(async () => {
   try {
     wilayahList.value = await ambilDaftarWilayah()
   } catch (err) {
-    errorMsg.value = err.message
+    errorMsg.value = formatDatabaseError(err)
   }
 })
 
@@ -84,27 +86,40 @@ function onKecamatanChange() {
   filterDesa.value = ''
 }
 
+function getBadgeClass(keterangan) {
+  const val = (keterangan || 'Berhak Memilih').toLowerCase()
+  if (val.includes('meninggal')) return 'badge-danger'
+  if (val.includes('pindah')) return 'badge-warning'
+  if (val.includes('17') || val.includes('pemula')) return 'badge-info'
+  return 'badge-success'
+}
+
 async function handleCari() {
   errorMsg.value = ''
   suksesMsg.value = ''
-  if (!kataKunciNama.value.trim()) {
+
+  const keyword = kataKunciNama.value.trim()
+  if (!keyword) {
     errorMsg.value = 'Masukkan nama pemilih terlebih dahulu.'
     return
   }
 
+  if (keyword.length < 2 && !filterKecamatan.value) {
+    errorMsg.value = 'Ketik minimal 2 huruf nama atau pilih Kecamatan terlebih dahulu.'
+    return
+  }
+
   loading.value = true
+  sudahCari.value = true
   try {
     hasilData.value = await cariDataValidasi({
-      nama: kataKunciNama.value,
+      nama: keyword,
       kecamatan: filterKecamatan.value,
       desa: filterDesa.value
     })
-
-    if (hasilData.value.length === 0) {
-      errorMsg.value = `Data dengan nama "${kataKunciNama.value.trim()}" tidak ditemukan di database.`
-    }
   } catch (err) {
-    errorMsg.value = err.message
+    hasilData.value = []
+    errorMsg.value = formatDatabaseError(err)
   } finally {
     loading.value = false
   }
@@ -137,7 +152,7 @@ async function simpanPemilihBaru() {
       await handleCari()
     }
   } catch (err) {
-    errorMsg.value = err.message
+    errorMsg.value = formatDatabaseError(err)
   } finally {
     savingCreate.value = false
   }
@@ -172,7 +187,7 @@ async function simpanPerubahan() {
     editingRow.value = null
     await handleCari()
   } catch (err) {
-    errorMsg.value = err.message
+    errorMsg.value = formatDatabaseError(err)
   } finally {
     savingEdit.value = false
   }
@@ -197,12 +212,22 @@ async function simpanPerubahan() {
         type="text"
         placeholder="Cari nama pemilih..."
         class="input"
+        :disabled="loading"
       />
-      <select v-model="filterKecamatan" @change="onKecamatanChange" class="input">
+      <select
+        v-model="filterKecamatan"
+        @change="onKecamatanChange"
+        class="input"
+        :disabled="loading"
+      >
         <option value="">-- Semua Kecamatan --</option>
         <option v-for="kec in daftarKecamatan" :key="kec" :value="kec">{{ kec }}</option>
       </select>
-      <select v-model="filterDesa" :disabled="!filterKecamatan" class="input">
+      <select
+        v-model="filterDesa"
+        :disabled="!filterKecamatan || loading"
+        class="input"
+      >
         <option value="">-- Semua Desa --</option>
         <option v-for="desa in daftarDesaFilter" :key="desa" :value="desa">{{ desa }}</option>
       </select>
@@ -211,10 +236,28 @@ async function simpanPerubahan() {
       </button>
     </form>
 
-    <div v-if="errorMsg" class="alert-error">{{ errorMsg }}</div>
+    <div v-if="errorMsg" class="alert-error">
+      <strong>Perhatian:</strong> {{ errorMsg }}
+    </div>
     <div v-if="suksesMsg" class="alert-success">{{ suksesMsg }}</div>
 
-    <div class="table-wrap" v-if="hasilData.length">
+    <!-- Status Loading -->
+    <div v-if="loading" class="status-box loading">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Sedang mencari data pemilih, mohon tunggu sebentar...</span>
+    </div>
+
+    <!-- Empty State -->
+    <div v-else-if="!errorMsg && sudahCari && hasilData.length === 0" class="status-box empty">
+      Data dengan nama "<strong>{{ kataKunciNama.trim() }}</strong>" tidak ditemukan di database.
+      Coba periksa kembali ejaan nama atau pilih filter Kecamatan/Desa.
+    </div>
+
+    <!-- Tabel Hasil -->
+    <div class="table-wrap" v-else-if="hasilData.length">
+      <div class="result-meta">
+        Menampilkan <strong>{{ hasilData.length }}</strong> data pemilih
+      </div>
       <table>
         <thead>
           <tr>
@@ -236,7 +279,11 @@ async function simpanPerubahan() {
             <td>{{ item.Kecamatan }}</td>
             <td>{{ item.Desa }}</td>
             <td>{{ item.Dusun || '-' }} ({{ item.Rt || '-' }}/{{ item.Rw || '-' }})</td>
-            <td>{{ item.Keterangan || 'Berhak Memilih' }}</td>
+            <td>
+              <span class="badge" :class="getBadgeClass(item.Keterangan)">
+                {{ item.Keterangan || 'Berhak Memilih' }}
+              </span>
+            </td>
             <td>
               <button type="button" class="btn-edit" @click="bukaModalEdit(item)">Edit</button>
             </td>
@@ -383,6 +430,58 @@ table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 th, td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; text-align: left; }
 .alert-error { background: #fef2f2; color: #b91c1c; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; }
 .alert-success { background: #f0fdf4; color: #15803d; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; }
+
+.status-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+.status-box.loading {
+  background: #eff6ff;
+  color: #1e3a8a;
+  border: 1px solid #bfdbfe;
+}
+.status-box.empty {
+  background: #f8fafc;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #93c5fd;
+  border-top-color: #1d4ed8;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.result-meta {
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  color: #475569;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.badge-success { background: #dcfce7; color: #166534; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+.badge-danger { background: #fee2e2; color: #991b1b; }
+.badge-info { background: #e0f2fe; color: #075985; }
+
 .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
 .modal-card { background: #fff; border-radius: 12px; padding: 20px; width: 100%; max-width: 540px; }
 .modal-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
