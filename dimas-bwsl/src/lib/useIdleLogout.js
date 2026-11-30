@@ -65,6 +65,8 @@ export function useIdleLogout(supabase, options = {}) {
     }
   }
 
+  const onUserActivity = () => recordActivity(true)
+
   const handleStorageEvent = (event) => {
     if (event.key === STORAGE_KEY && event.newValue) {
       scheduleFromTimestamp(Number(event.newValue))
@@ -100,7 +102,7 @@ export function useIdleLogout(supabase, options = {}) {
     }
 
     ACTIVITY_EVENTS.forEach((eventName) => {
-      window.addEventListener(eventName, recordActivity, { passive: true })
+      window.addEventListener(eventName, onUserActivity, { passive: true })
     })
     window.addEventListener('storage', handleStorageEvent)
     document.addEventListener('visibilitychange', handleVisibilityChange)
@@ -109,7 +111,7 @@ export function useIdleLogout(supabase, options = {}) {
   onUnmounted(() => {
     clearTimer()
     ACTIVITY_EVENTS.forEach((eventName) => {
-      window.removeEventListener(eventName, recordActivity)
+      window.removeEventListener(eventName, onUserActivity)
     })
     window.removeEventListener('storage', handleStorageEvent)
     document.removeEventListener('visibilitychange', handleVisibilityChange)
